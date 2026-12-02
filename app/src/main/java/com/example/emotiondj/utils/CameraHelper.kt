@@ -116,6 +116,7 @@ class CameraHelper(
     }
 
     fun stopCamera() {
+        detector.close()
         cameraExecutor.shutdown()
         val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
         cameraProviderFuture.addListener({
