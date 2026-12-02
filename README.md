@@ -46,6 +46,16 @@ In the spirit of engineering transparency, here is the exact status of the proje
 | Statistics/Trends | ❌ Planned | History is available, but no trend aggregation or analytics are implemented. |
 | Background Service | ❌ Planned | Playback lives in ViewModel; foreground service is next. |
 
+## 🔒 Privacy notes
+
+- Camera frames are analysed locally by the bundled ML Kit face detector.
+  The application code does not save face images or transmit camera frames.
+- The app stores only the experimental category, timestamp, playlist label,
+  and saved artist preferences locally through Preferences DataStore.
+- Voice artist entry launches Android's speech-recognition service. Any
+  audio processing or retention is governed by that installed service and
+  its own privacy settings.
+
 ## ⚠️ Disclaimer
 EmotionDJ is an **experimental** academic project. Facial expressions are an unreliable proxy for actual emotional state. This application is **not** intended for clinical or psychological assessment. 
 
