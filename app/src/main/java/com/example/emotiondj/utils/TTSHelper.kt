@@ -39,12 +39,12 @@ object TTSHelper {
             return
         }
         val message = when (mood.lowercase()) {
-            "happy" -> "You seem happy. Playing your happy mix."
-            "sad" -> "You seem sad. Playing some comforting songs."
-            "tired" -> "You seem tired. Here's a relaxing playlist."
-            "neutral" -> "Neutral mood detected. How about some chill music?"
-            "focused" -> "You seem focused. Playing deep work beats."
-            "calm" -> "You seem calm. Enjoy this peaceful mix."
+            "happy" -> "Your expression cues match the Happy category. Playing upbeat music."
+            "sad" -> "Your expression cues match the Sad category. Playing a slower mix."
+            "tired" -> "Your expression cues match the Tired category. Playing a slower mix."
+            "neutral" -> "Your expression cues match the Neutral category. Playing a relaxed mix."
+            "focused" -> "Your expression cues match the Focused category. Playing focus music."
+            "calm" -> "Your expression cues match the Calm category. Enjoy the music."
             else -> "Mood updated to $mood."
         }
         tts?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "mood_${System.currentTimeMillis()}")
