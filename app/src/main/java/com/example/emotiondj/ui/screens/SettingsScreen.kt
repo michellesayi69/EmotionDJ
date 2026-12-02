@@ -31,15 +31,6 @@ fun SettingsScreen(
             Text("Settings", style = MaterialTheme.typography.titleLarge)
             Spacer(modifier = Modifier.width(48.dp))
         }
-        var sensitivity by remember { mutableStateOf(1.0f) }
-        Text("Sensitivity: ${"%.1f".format(sensitivity)}")
-        Slider(
-            value = sensitivity,
-            onValueChange = { sensitivity = it },
-            valueRange = 0.5f..1.5f
-        )
-// Save to DataStore and pass to MoodDetector (you'll need to inject into CameraHelper)
-
         Spacer(modifier = Modifier.height(24.dp))
 
         // Appearance section
