@@ -103,7 +103,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun openSpotifySearch(mood: String, artist: String) {
-        val query = "$artist $mood songs".replace(" ", "%20")
+        val query = Uri.encode("$artist $mood songs")
         val url = "https://open.spotify.com/search/$query/tracks"
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
