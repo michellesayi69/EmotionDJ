@@ -253,7 +253,7 @@ fun MainScreen(
                                 color = if (currentMood == "Happy") Color.Black else Color.White
                             )
                             Text(
-                                text = "${(currentConfidence * 100).toInt()}% confident",
+                                text = "Expression cue score: ${(currentConfidence * 100).toInt()}%",
                                 fontSize = 14.sp,
                                 color = if (currentMood == "Happy") Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f)
                             )
@@ -266,7 +266,7 @@ fun MainScreen(
 
             if (!isConnected) {
                 Card(modifier = Modifier.fillMaxWidth()) {
-                    Text("No internet connection. Playlist unavailable.", modifier = Modifier.padding(12.dp))
+                    Text("Offline mode: local tracks remain available; Spotify search needs internet.", modifier = Modifier.padding(12.dp))
                 }
             }
 
