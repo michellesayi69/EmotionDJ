@@ -21,7 +21,7 @@ object NotificationHelper {
                 "EmotionDJ Mood Updates",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Shows your current detected mood"
+                description = "Shows the current experimental expression category"
                 setShowBadge(false)
             }
             val manager = context.getSystemService(NotificationManager::class.java)
@@ -49,7 +49,7 @@ object NotificationHelper {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle("EmotionDJ")
-            .setContentText("Current mood: $mood")
+            .setContentText("Expression category: $mood")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(pendingIntent)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopPendingIntent)
