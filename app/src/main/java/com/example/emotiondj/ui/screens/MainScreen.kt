@@ -71,7 +71,11 @@ fun MainScreen(
             val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             val spokenText = matches?.firstOrNull()
             if (!spokenText.isNullOrBlank()) {
-                Toast.makeText(context, "Heard: $spokenText", Toast.LENGTH_SHORT).show()
+                val artist = spokenText.trim()
+                scope.launch {
+                    viewModel.saveArtistAndOpenPlaylist(currentMood, artist)
+                }
+                Toast.makeText(context, "Using $artist for $currentMood", Toast.LENGTH_SHORT).show()
             }
         }
     }
