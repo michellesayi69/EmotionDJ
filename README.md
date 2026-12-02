@@ -6,12 +6,12 @@ Built as a Computer Science portfolio project to demonstrate modern Android arch
 
 ## 📱 Core Features
 
-*   **Real-time Emotion Detection:** Uses CameraX and Google ML Kit to analyze facial attributes (smiling probability, eye openness) via the front-facing camera.
-*   **Local Mood-Based Playback:** Automatically maps detected moods to local audio tracks using `MediaPlayer`.
+*   **On-Device Facial-Cue Analysis:** CameraX and Google ML Kit extract smiling probability and eye-openness attributes. A small, transparent heuristic maps those cues to experimental playlist categories; it does not determine a person's actual emotional state.
+*   **Local Cue-Based Playback:** Maps the experimental categories to bundled local audio tracks using `MediaPlayer`.
 *   **Audio Focus Management:** Gracefully handles interruptions (pauses when a phone call or YouTube Music starts, resumes when finished).
 *   **Playback Controls:** A custom Jetpack Compose UI (`MusicBar`) providing play, pause, skip, and seek functionality.
 *   **Manual Spotify Hand-off:** A dedicated button pauses local music and safely hands off to the Spotify app for a specific artist.
-*   **Mood History:** Stores past moods locally using Room Database.
+*   **Mood History:** Stores the most recent 100 category changes locally using Preferences DataStore.
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -20,15 +20,17 @@ Built as a Computer Science portfolio project to demonstrate modern Android arch
 *   **Architecture:** MVVM (Model-View-ViewModel) + Repository Pattern
 *   **Machine Learning:** Google ML Kit (Face Detection)
 *   **Async Programming:** Kotlin Coroutines & StateFlow
-*   **Local Storage:** Room (SQLite)
+*   **Local Storage:** Preferences DataStore (Gson-serialized, bounded local history)
 *   **Audio:** Android `MediaPlayer` API, `AudioManager` (Audio Focus)
 *   **Camera:** CameraX
 
 ### How the Playback Pipeline Works
-1. `CameraHelper` binds CameraX and passes frames to ML Kit.
-2. `MoodDetector` parses ML Kit's facial attributes and determines a mood.
-3. `MainViewModel` receives the mood, updates the UI, and triggers the `MusicPlayer`.
-4. `MusicPlayer` requests Audio Focus, loads the matching queue from `MoodCatalog`, and begins playback.
+1. `CameraHelper` binds CameraX and passes frames to the on-device ML Kit face detector.
+2. `MoodCueClassifier` applies explicit thresholds to smile and eye-openness cues and returns an experimental category plus a heuristic score (not a probability).
+3. `MainViewModel` receives category changes, updates the UI, records them in Preferences DataStore, and selects local audio.
+4. `MusicPlayer` requests audio focus, loads the matching queue from `MoodCatalog`, and manages playback controls.
+
+The classifier is deliberately presented as a playful expression-to-playlist experiment. Facial expressions are not reliable evidence of a person's internal mood.
 
 ## 🚦 Honest Feature Status
 
@@ -36,12 +38,12 @@ In the spirit of engineering transparency, here is the exact status of the proje
 
 | Feature | Status | Notes |
 | :--- | :--- | :--- |
-| Camera Mood Detection | ✅ Implemented | Uses ML Kit attributes + custom thresholds. |
+| Facial-Cue Classification | ✅ Implemented | ML Kit attributes + custom heuristic thresholds; not a measure of actual emotion. |
 | Local Music Playback | ✅ Implemented | Full queue, skip, seek, audio focus. |
 | Spotify Hand-off | ✅ Implemented | Manual trigger to avoid interrupting local audio. |
-| Mood History (Room) | ✅ Implemented | Saves and displays past moods. |
+| Mood History (DataStore) | ✅ Implemented | Saves and displays the latest 100 category changes locally. |
 | Voice Input | 🟡 Partial | RecognizerIntent is wired, but end-to-end UX needs polish. |
-| Statistics/Trends | ❌ Planned | DAO currently exposes only raw history. |
+| Statistics/Trends | ❌ Planned | History is available, but no trend aggregation or analytics are implemented. |
 | Background Service | ❌ Planned | Playback lives in ViewModel; foreground service is next. |
 
 ## ⚠️ Disclaimer
@@ -55,4 +57,4 @@ EmotionDJ is an **experimental** academic project. Facial expressions are an unr
 4. Build via terminal: `./gradlew assembleDebug`
 5. Install to a connected device/emulator: `./gradlew installDebug`
 
-*(Note: The `res/raw/` folder currently contains 5-second sine-wave stubs for pipeline testing. Replace them with licensed audio tracks for a production build.)*
+*(Note: The `res/raw/` folder contains 5-second sine-wave stubs for pipeline testing, not commercial music. Replace them only with audio you have the right to distribute.)*
