@@ -1,6 +1,6 @@
 # EmotionDJ 🎵🧠
 
-**EmotionDJ** is an Android application that detects a user's facial expression using on-device machine learning and curates a local music playlist to match their mood. 
+**EmotionDJ** is an Android application that analyses facial-expression cues on-device and uses simple, explicit heuristics to select a local music category. It is an expression-to-playlist experiment, not a system that can determine a person's actual mood. 
 
 Built as a Computer Science portfolio project to demonstrate modern Android architecture, on-device ML integration, and audio lifecycle management.
 
@@ -17,7 +17,7 @@ Built as a Computer Science portfolio project to demonstrate modern Android arch
 
 *   **Language:** Kotlin
 *   **UI:** Jetpack Compose (Material 3)
-*   **Architecture:** MVVM (Model-View-ViewModel) + Repository Pattern
+*   **Architecture:** MVVM (Model-View-ViewModel) with dedicated playback, history, and preference managers
 *   **Machine Learning:** Google ML Kit (Face Detection)
 *   **Async Programming:** Kotlin Coroutines & StateFlow
 *   **Local Storage:** Preferences DataStore (Gson-serialized, bounded local history)
@@ -30,7 +30,7 @@ Built as a Computer Science portfolio project to demonstrate modern Android arch
 3. `MainViewModel` receives category changes, updates the UI, records them in Preferences DataStore, and selects local audio.
 4. `MusicPlayer` requests audio focus, loads the matching queue from `MoodCatalog`, and manages playback controls.
 
-The classifier is deliberately presented as a playful expression-to-playlist experiment. Facial expressions are not reliable evidence of a person's internal mood.
+The classifier is deliberately presented as a playful expression-to-playlist experiment. Facial expressions are not reliable evidence of a person's internal mood. The displayed cue score is a heuristic value, not a calibrated probability.
 
 ## 🚦 Honest Feature Status
 
@@ -49,12 +49,30 @@ In the spirit of engineering transparency, here is the exact status of the proje
 ## ⚠️ Disclaimer
 EmotionDJ is an **experimental** academic project. Facial expressions are an unreliable proxy for actual emotional state. This application is **not** intended for clinical or psychological assessment. 
 
+## 🧪 Automated Verification
+
+GitHub Actions runs the JVM unit tests and assembles the debug APK using
+JDK 17 and Android SDK 34. The expression-cue classifier has focused tests
+for each category, default values, threshold behavior, and score bounds.
+
+Run the same checks locally with:
+
+```bash
+./gradlew testDebugUnitTest
+./gradlew assembleDebug
+```
+
+The CI build verifies compilation and unit-test behavior; it does not
+replace a camera, audio-focus, or device playback test on a physical
+Android device.
+
 ## 🚀 How to Build and Run
 
 1. Clone the repository.
 2. Ensure you have Android Studio and JDK 17+ installed.
 3. Create a `local.properties` file in the root directory with your SDK path: `sdk.dir=/path/to/your/Android/sdk`.
-4. Build via terminal: `./gradlew assembleDebug`
-5. Install to a connected device/emulator: `./gradlew installDebug`
+4. Run unit tests: `./gradlew testDebugUnitTest`.
+5. Build via terminal: `./gradlew assembleDebug`.
+6. Install to a connected device/emulator: `./gradlew installDebug`.
 
 *(Note: The `res/raw/` folder contains 5-second sine-wave stubs for pipeline testing, not commercial music. Replace them only with audio you have the right to distribute.)*
