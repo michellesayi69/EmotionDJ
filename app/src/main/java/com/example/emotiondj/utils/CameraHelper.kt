@@ -24,6 +24,7 @@ class CameraHelper(
     private var cameraExecutor: ExecutorService = Executors.newSingleThreadExecutor()
     private var imageAnalysis: ImageAnalysis? = null
     private var camera: Camera? = null
+    @Volatile private var stopped = false
 
     private val options = FaceDetectorOptions.Builder()
         .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
@@ -32,8 +33,10 @@ class CameraHelper(
     private val detector = FaceDetection.getClient(options)
 
     fun startCamera(lifecycleOwner: androidx.lifecycle.LifecycleOwner) {
+        stopped = false
         val cameraProviderFuture = ProcessCameraProvider.getInstance(context.applicationContext)
         cameraProviderFuture.addListener({
+            if (stopped) return@addListener
             try {
                 val cameraProvider = cameraProviderFuture.get()
                 
@@ -116,11 +119,18 @@ class CameraHelper(
     }
 
     fun stopCamera() {
-        detector.close()
+        stopped = true
+        imageAnalysis?.clearAnalyzer()
         cameraExecutor.shutdown()
         val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
         cameraProviderFuture.addListener({
-            try { cameraProviderFuture.get().unbindAll() } catch (e: Exception) { }
+            try {
+                cameraProviderFuture.get().unbindAll()
+            } catch (e: Exception) {
+                Log.w("CameraHelper", "Camera unbind failed during shutdown", e)
+            } finally {
+                detector.close()
+            }
         }, ContextCompat.getMainExecutor(context))
     }
 }
