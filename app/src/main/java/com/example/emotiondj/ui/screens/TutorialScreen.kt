@@ -71,7 +71,7 @@ fun TutorialScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("④", fontSize = 24.sp)
             Spacer(modifier = Modifier.width(12.dp))
-            Text("The whole app changes with your mood")
+            Text("The interface and music follow the estimated expression category")
         }
 
         Spacer(modifier = Modifier.height(32.dp))
