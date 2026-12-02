@@ -94,6 +94,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun saveArtistAndOpenPlaylist(mood: String, artist: String) {
         artistPrefManager.saveArtist(mood, artist)
         openSpotifySearch(mood, artist)
+        player.pause()
         _needsArtist.emit(null)
     }
 
