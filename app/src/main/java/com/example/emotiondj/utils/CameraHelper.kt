@@ -92,6 +92,10 @@ class CameraHelper(
 
     @OptIn(ExperimentalGetImage::class)
     private fun processImageProxy(imageProxy: ImageProxy) {
+        if (stopped) {
+            imageProxy.close()
+            return
+        }
         val mediaImage = imageProxy.image ?: return imageProxy.close()
         val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
         detector.process(image)
