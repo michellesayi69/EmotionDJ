@@ -62,8 +62,10 @@ EmotionDJ is an **experimental** academic project. Facial expressions are an unr
 ## 🧪 Automated Verification
 
 GitHub Actions runs the JVM unit tests and assembles the debug APK using
-JDK 17 and Android SDK 34. The expression-cue classifier has focused tests
-for each category, default values, threshold behavior, and score bounds.
+JDK 17, Android SDK 34, and Gradle 9.5. The expression-cue classifier has
+focused tests for each category, default values, threshold behavior, and
+score bounds. Both the unit tests and debug APK build passed in
+[workflow run #7](https://github.com/michellesayi69/EmotionDJ/actions/runs/46916397765).
 
 Run the same checks locally with:
 
