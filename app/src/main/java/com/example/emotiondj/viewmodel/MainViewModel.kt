@@ -130,6 +130,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         player.release()
+        TTSHelper.shutdown()
         super.onCleared()
     }
 }
