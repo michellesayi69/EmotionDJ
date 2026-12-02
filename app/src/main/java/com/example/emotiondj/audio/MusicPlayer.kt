@@ -42,11 +42,12 @@ class MusicPlayer(
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS -> {
                 resumeOnFocusGain = false
-                pause()
+                pauseInternal(abandonFocus = true)
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                 resumeOnFocusGain = _state.value.isPlaying
-                pause()
+                // Keep the focus request active so AUDIOFOCUS_GAIN can resume playback.
+                pauseInternal(abandonFocus = false)
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> setVolume(0.2f)
             AudioManager.AUDIOFOCUS_GAIN -> {
@@ -109,12 +110,14 @@ class MusicPlayer(
         startTicker()
     }
 
-    fun pause() {
+    fun pause() = pauseInternal(abandonFocus = true)
+
+    private fun pauseInternal(abandonFocus: Boolean) {
         runCatching { mediaPlayer?.takeIf { it.isPlaying }?.pause() }
         _state.update { it.copy(isPlaying = false) }
         progressJob?.cancel()
         progressJob = null
-        abandonFocus()
+        if (abandonFocus) abandonFocus()
     }
 
     fun skipNext() {
@@ -173,6 +176,8 @@ class MusicPlayer(
             } else {
                 _state.update { it.copy(isPlaying = false, positionMs = 0L) }
                 progressJob?.cancel()
+                resumeOnFocusGain = false
+                abandonFocus()
             }
         }
         mp.setOnErrorListener { _, _, _ ->
