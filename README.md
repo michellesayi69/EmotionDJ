@@ -1,5 +1,7 @@
 # EmotionDJ 🎵🧠
 
+[![Android CI](https://github.com/michellesayi69/EmotionDJ/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/michellesayi69/EmotionDJ/actions/workflows/android.yml)
+
 **EmotionDJ** is an Android application that analyses facial-expression cues on-device and uses simple, explicit heuristics to select a local music category. It is an expression-to-playlist experiment, not a system that can determine a person's actual mood. 
 
 Built as a Computer Science portfolio project to demonstrate modern Android architecture, on-device ML integration, and audio lifecycle management.
