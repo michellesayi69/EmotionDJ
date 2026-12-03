@@ -80,7 +80,7 @@ fun TutorialScreen(
             colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A3A))
         ) {
             Text(
-                "Camera data never leaves your device.\nNo recording, no sharing.",
+                "Camera frames are analysed on-device and are not saved or sent by this app.\nExpression cues do not reveal your actual mood. This is a music experiment, not a mental-health assessment.",
                 modifier = Modifier.padding(16.dp),
                 fontSize = 12.sp
             )
