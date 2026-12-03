@@ -72,7 +72,7 @@ JDK 17, Android SDK 34, and Gradle 9.5. The expression-cue classifier has
 10 focused unit tests cover each category, default and non-finite inputs,
 strict threshold boundaries, out-of-range values, and score bounds. Both the
 unit tests and debug APK build passed in
-[workflow run #36](https://github.com/michellesayi69/EmotionDJ/actions/runs/47026803804).
+[main-branch workflow run](https://github.com/michellesayi69/EmotionDJ/actions/runs/47029640702).
 
 Run the same checks locally with:
 
