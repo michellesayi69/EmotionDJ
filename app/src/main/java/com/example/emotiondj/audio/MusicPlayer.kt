@@ -216,9 +216,10 @@ class MusicPlayer(
             abandonFocus()
             true
         }
-        mp.prepareAsync()
-        mediaPlayer = mp
 
+        // Publish the new player and track state before asynchronous preparation.
+        // This prevents a very fast onPrepared callback from racing the state update.
+        mediaPlayer = mp
         _state.update {
             it.copy(
                 track = track,
@@ -227,6 +228,17 @@ class MusicPlayer(
                 durationMs = 0L,
                 isPlaying = false,
             )
+        }
+
+        try {
+            mp.prepareAsync()
+        } catch (e: Exception) {
+            if (mediaPlayer === mp) mediaPlayer = null
+            isPrepared = false
+            pendingPlay = false
+            mp.release()
+            _state.update { it.copy(isPlaying = false, positionMs = 0L, durationMs = 0L) }
+            abandonFocus()
         }
     }
 
