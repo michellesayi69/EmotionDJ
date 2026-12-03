@@ -42,7 +42,7 @@ In the spirit of engineering transparency, here is the exact status of the proje
 | Local Music Playback | ✅ Implemented | Full queue, skip, seek, audio focus. |
 | Spotify Hand-off | ✅ Implemented | Manual trigger to avoid interrupting local audio. |
 | Category History (DataStore) | ✅ Implemented | Saves and displays the latest 100 category changes locally. |
-| Voice Artist Entry | ✅ Implemented | Uses Android's speech-recognition intent to save an artist preference and open the Spotify search; requires an available recognition service. |
+| Voice Artist Entry | ✅ Implemented | Uses Android speech recognition when available; if no service is installed, the app explains this and manual artist entry remains available. |
 | Statistics/Trends | ❌ Planned | History is available, but no trend aggregation or analytics are implemented. |
 | Background Service | ❌ Planned | Playback lives in ViewModel; foreground service is next. |
 
