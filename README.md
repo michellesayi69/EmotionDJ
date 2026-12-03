@@ -50,8 +50,12 @@ In the spirit of engineering transparency, here is the exact status of the proje
 
 - Camera frames are analysed locally by the bundled ML Kit face detector.
   The application code does not save face images or transmit camera frames.
-- The app stores only the experimental category, timestamp, playlist label,
-  and saved artist preferences locally through Preferences DataStore.
+- The app stores experimental categories, timestamps, playlist labels,
+  saved artist preferences, and the theme setting in app-private Preferences
+  DataStore. No application backend or cloud-sync service is used.
+- Mood history and saved artist preferences are excluded from Android cloud
+  Auto Backup. DataStore preferences may be included in a direct
+  device-to-device migration.
 - Voice artist entry launches Android's speech-recognition service. Any
   audio processing or retention is governed by that installed service and
   its own privacy settings.
