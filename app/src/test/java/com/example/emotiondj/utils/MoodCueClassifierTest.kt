@@ -55,6 +55,23 @@ class MoodCueClassifierTest {
     }
 
     @Test
+    fun nonFiniteProbabilitiesUseSafeDefaults() {
+        val result = MoodCueClassifier.classify(
+            Float.NaN,
+            Float.POSITIVE_INFINITY,
+            Float.NEGATIVE_INFINITY,
+        )
+        assertEquals("Neutral", result.mood)
+        assertEquals(0.6f, result.score, 0.0001f)
+    }
+
+    @Test
+    fun thresholdBoundaryValuesDoNotAccidentallyCrossStrictRules() {
+        val result = MoodCueClassifier.classify(0.7f, 0.8f, 0.8f)
+        assertEquals("Neutral", result.mood)
+    }
+
+    @Test
     fun outOfRangeProbabilitiesAreClampedAndScoreStaysBounded() {
         val result = MoodCueClassifier.classify(2.0f, -1.0f, 3.0f)
         assertEquals("Happy", result.mood)
