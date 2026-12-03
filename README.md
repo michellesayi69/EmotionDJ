@@ -82,6 +82,18 @@ The CI build verifies compilation and unit-test behavior; it does not
 replace a camera, audio-focus, or device playback test on a physical
 Android device.
 
+## Project contribution
+
+EmotionDJ was developed as an **individual project**. Its implementation
+brings together the Android interface, CameraX capture, ML Kit facial
+attributes, an experimental rule-based expression-category classifier,
+local audio playback and controls, audio-focus handling, DataStore
+preferences/history, and a manual Spotify search hand-off.
+
+The category mapping uses custom thresholds over smile and eye-openness
+attributes. It is not a trained emotion-recognition model and does not
+measure a person's actual emotional state.
+
 ## 🚀 How to Build and Run
 
 1. Clone the repository.
