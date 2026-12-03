@@ -12,14 +12,17 @@ data class MoodCueEstimate(
 )
 
 object MoodCueClassifier {
+    private fun boundedProbability(value: Float?, fallback: Float): Float =
+        value?.takeIf { it.isFinite() }?.coerceIn(0.0f, 1.0f) ?: fallback
+
     fun classify(
         smilingProbability: Float?,
         leftEyeOpenProbability: Float?,
         rightEyeOpenProbability: Float?,
     ): MoodCueEstimate {
-        val smile = (smilingProbability ?: 0.0f).coerceIn(0.0f, 1.0f)
-        val leftEyeOpen = (leftEyeOpenProbability ?: 0.5f).coerceIn(0.0f, 1.0f)
-        val rightEyeOpen = (rightEyeOpenProbability ?: 0.5f).coerceIn(0.0f, 1.0f)
+        val smile = boundedProbability(smilingProbability, fallback = 0.0f)
+        val leftEyeOpen = boundedProbability(leftEyeOpenProbability, fallback = 0.5f)
+        val rightEyeOpen = boundedProbability(rightEyeOpenProbability, fallback = 0.5f)
         val eyeOpenAverage = (leftEyeOpen + rightEyeOpen) / 2.0f
 
         val mood = when {
