@@ -3,10 +3,13 @@ package com.example.emotiondj.utils
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.example.emotiondj.MainActivity
 import com.example.emotiondj.NotificationReceiver
 
@@ -21,7 +24,7 @@ object NotificationHelper {
                 "EmotionDJ Mood Updates",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Shows your current detected mood"
+                description = "Shows the current experimental expression category"
                 setShowBadge(false)
             }
             val manager = context.getSystemService(NotificationManager::class.java)
@@ -30,6 +33,13 @@ object NotificationHelper {
     }
 
     fun updateNotification(context: Context, mood: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
         val intent = Intent(context, MainActivity::class.java).apply {
             setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
@@ -38,7 +48,7 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Stop button intent
+        // Dismiss-notification action; playback is not stopped.
         val stopIntent = Intent(context, NotificationReceiver::class.java).apply {
             action = "STOP_NOTIFICATION"
         }
@@ -49,10 +59,10 @@ object NotificationHelper {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle("EmotionDJ")
-            .setContentText("Current mood: $mood")
+            .setContentText("Expression category: $mood")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(pendingIntent)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopPendingIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Dismiss", stopPendingIntent)
             .setOngoing(true)
             .build()
 

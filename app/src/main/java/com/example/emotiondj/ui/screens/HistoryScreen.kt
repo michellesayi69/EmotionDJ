@@ -30,7 +30,7 @@ fun HistoryScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextButton(onClick = onBack) { Text("← Back") }
-            Text("Mood History", style = MaterialTheme.typography.titleLarge)
+            Text("Category History", style = MaterialTheme.typography.titleLarge)
             TextButton(onClick = { viewModel.clearHistory() }) { Text("Clear") }
         }
 
@@ -41,7 +41,7 @@ fun HistoryScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text("No moods logged yet.\nUse the app to start.")
+                Text("No categories logged yet.\nUse the app to start.")
             }
         } else {
             LazyColumn {
@@ -82,7 +82,7 @@ fun MoodHistoryItem(record: MoodRecord) {
                 Text(text = "$moodEmoji ${record.mood}", style = MaterialTheme.typography.titleMedium)
                 Text(text = formatter.format(date), style = MaterialTheme.typography.bodySmall)
             }
-            Text(text = "Playlist: ${record.playlist}", style = MaterialTheme.typography.bodySmall)
+            Text(text = "Category: ${record.playlist}", style = MaterialTheme.typography.bodySmall)
         }
     }
 }

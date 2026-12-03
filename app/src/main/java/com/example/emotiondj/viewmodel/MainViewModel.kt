@@ -26,6 +26,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _currentMood = MutableStateFlow("Neutral")
     val currentMood = _currentMood.asStateFlow()
+    private var hasReceivedFirstMood = false
 
     private val _currentConfidence = MutableStateFlow(0.5f)
     val currentConfidence = _currentConfidence.asStateFlow()
@@ -39,7 +40,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (_needsArtist.value != null) return@launch
 
             val oldMood = _currentMood.value
-            if (oldMood == newMood) return@launch
+            if (oldMood == newMood && hasReceivedFirstMood) {
+                _currentConfidence.value = confidence
+                return@launch
+            }
+            hasReceivedFirstMood = true
 
             SoundPlayer.playMoodChangeSound(app)
             HapticHelper.vibrateShort(app)
@@ -94,6 +99,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun saveArtistAndOpenPlaylist(mood: String, artist: String) {
         artistPrefManager.saveArtist(mood, artist)
         openSpotifySearch(mood, artist)
+        player.pause()
         _needsArtist.emit(null)
     }
 
@@ -102,7 +108,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun openSpotifySearch(mood: String, artist: String) {
-        val query = "$artist $mood songs".replace(" ", "%20")
+        val query = Uri.encode("$artist $mood songs")
         val url = "https://open.spotify.com/search/$query/tracks"
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -129,6 +135,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         player.release()
+        TTSHelper.shutdown()
         super.onCleared()
     }
 }

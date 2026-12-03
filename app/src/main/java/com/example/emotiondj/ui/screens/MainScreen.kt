@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -71,7 +72,11 @@ fun MainScreen(
             val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             val spokenText = matches?.firstOrNull()
             if (!spokenText.isNullOrBlank()) {
-                Toast.makeText(context, "Heard: $spokenText", Toast.LENGTH_SHORT).show()
+                val artist = spokenText.trim()
+                scope.launch {
+                    viewModel.saveArtistAndOpenPlaylist(currentMood, artist)
+                }
+                Toast.makeText(context, "Using $artist for $currentMood", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -203,7 +208,7 @@ fun MainScreen(
                 }
                 cameraPermissionState.status.shouldShowRationale -> {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Camera permission is needed to detect your mood.")
+                        Text("Camera permission lets the app analyse facial-expression cues for its experimental music categories. It cannot determine your actual mood.")
                         Button(onClick = { cameraPermissionState.launchPermissionRequest() }) {
                             Text("Grant Permission")
                         }
@@ -253,7 +258,7 @@ fun MainScreen(
                                 color = if (currentMood == "Happy") Color.Black else Color.White
                             )
                             Text(
-                                text = "${(currentConfidence * 100).toInt()}% confident",
+                                text = "Expression cue score: ${(currentConfidence * 100).toInt()}%",
                                 fontSize = 14.sp,
                                 color = if (currentMood == "Happy") Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.7f)
                             )
@@ -262,11 +267,20 @@ fun MainScreen(
                 }
             }
 
+            Text(
+                text = "Experimental expression category — not a measure of your actual mood.",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center
+            )
+
             Spacer(modifier = Modifier.height(16.dp))
 
             if (!isConnected) {
                 Card(modifier = Modifier.fillMaxWidth()) {
-                    Text("No internet connection. Playlist unavailable.", modifier = Modifier.padding(12.dp))
+                    Text("Offline mode: local tracks remain available; Spotify search needs internet.", modifier = Modifier.padding(12.dp))
                 }
             }
 
@@ -297,7 +311,15 @@ fun MainScreen(
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                     putExtra(RecognizerIntent.EXTRA_PROMPT, "Say your favorite artist")
                 }
-                voiceLauncher.launch(intent)
+                try {
+                    voiceLauncher.launch(intent)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    Toast.makeText(
+                        context,
+                        "No speech-recognition service is available. You can still choose an artist manually.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             },
             modifier = Modifier
                 .align(Alignment.BottomEnd)

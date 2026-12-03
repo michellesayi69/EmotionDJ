@@ -29,6 +29,8 @@ class MusicPlayer(
         .build()
 
     private var mediaPlayer: MediaPlayer? = null
+    private var isPrepared: Boolean = false
+    private var pendingPlay: Boolean = false
     private var queue: List<Track> = emptyList()
     private var index: Int = -1
     private var progressJob: Job? = null
@@ -42,11 +44,12 @@ class MusicPlayer(
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS -> {
                 resumeOnFocusGain = false
-                pause()
+                pauseInternal(abandonFocus = true)
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                 resumeOnFocusGain = _state.value.isPlaying
-                pause()
+                // Keep the focus request active so AUDIOFOCUS_GAIN can resume playback.
+                pauseInternal(abandonFocus = false)
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> setVolume(0.2f)
             AudioManager.AUDIOFOCUS_GAIN -> {
@@ -103,31 +106,47 @@ class MusicPlayer(
 
     fun resume() {
         val mp = mediaPlayer ?: return
+        if (!isPrepared) {
+            pendingPlay = true
+            return
+        }
         if (!requestFocus()) return
-        runCatching { mp.start() }
+        val started = runCatching { mp.start(); true }.getOrDefault(false)
+        if (!started) {
+            abandonFocus()
+            return
+        }
+        pendingPlay = false
+        resumeOnFocusGain = false
         _state.update { it.copy(isPlaying = true, durationMs = safeDuration()) }
         startTicker()
     }
 
-    fun pause() {
+    fun pause() = pauseInternal(abandonFocus = true)
+
+    private fun pauseInternal(abandonFocus: Boolean) {
         runCatching { mediaPlayer?.takeIf { it.isPlaying }?.pause() }
         _state.update { it.copy(isPlaying = false) }
         progressJob?.cancel()
         progressJob = null
-        abandonFocus()
+        pendingPlay = false
+        if (abandonFocus) {
+            resumeOnFocusGain = false
+            abandonFocus()
+        }
     }
 
     fun skipNext() {
         if (queue.isEmpty()) return
         val next = if (index < queue.lastIndex) index + 1 else 0
-        loadTrack(next, autoPlay = _state.value.isPlaying)
+        loadTrack(next, autoPlay = _state.value.isPlaying || pendingPlay)
     }
 
     fun skipPrevious() {
         if (queue.isEmpty()) return
         if (_state.value.positionMs > 3_000L) { seekTo(0); return }
         val prev = if (index > 0) index - 1 else queue.lastIndex
-        loadTrack(prev, autoPlay = _state.value.isPlaying)
+        loadTrack(prev, autoPlay = _state.value.isPlaying || pendingPlay)
     }
 
     fun seekTo(ms: Long) {
@@ -142,6 +161,9 @@ class MusicPlayer(
         abandonFocus()
         mediaPlayer?.release()
         mediaPlayer = null
+        isPrepared = false
+        pendingPlay = false
+        resumeOnFocusGain = false
         _state.value = PlaybackState()
     }
 
@@ -153,6 +175,8 @@ class MusicPlayer(
         mediaPlayer?.release()
         mediaPlayer = null
         progressJob?.cancel()
+        isPrepared = false
+        pendingPlay = autoPlay
 
         val mp = MediaPlayer()
         try {
@@ -161,27 +185,41 @@ class MusicPlayer(
             }
         } catch (e: Exception) {
             mp.release()
+            isPrepared = false
+            pendingPlay = false
             _state.update { it.copy(isPlaying = false) }
             return
         }
 
         mp.setAudioAttributes(audioAttributes)
-        mp.setOnPreparedListener { if (autoPlay) resume() }
+        mp.setOnPreparedListener {
+            isPrepared = true
+            _state.update { it.copy(durationMs = safeDuration()) }
+            if (pendingPlay) resume()
+        }
         mp.setOnCompletionListener {
             if (index < queue.lastIndex) {
                 loadTrack(index + 1, autoPlay = true)
             } else {
                 _state.update { it.copy(isPlaying = false, positionMs = 0L) }
                 progressJob?.cancel()
+                resumeOnFocusGain = false
+                abandonFocus()
             }
         }
         mp.setOnErrorListener { _, _, _ ->
             _state.update { it.copy(isPlaying = false) }
+            progressJob?.cancel()
+            progressJob = null
+            pendingPlay = false
+            resumeOnFocusGain = false
+            abandonFocus()
             true
         }
-        mp.prepareAsync()
-        mediaPlayer = mp
 
+        // Publish the new player and track state before asynchronous preparation.
+        // This prevents a very fast onPrepared callback from racing the state update.
+        mediaPlayer = mp
         _state.update {
             it.copy(
                 track = track,
@@ -190,6 +228,17 @@ class MusicPlayer(
                 durationMs = 0L,
                 isPlaying = false,
             )
+        }
+
+        try {
+            mp.prepareAsync()
+        } catch (e: Exception) {
+            if (mediaPlayer === mp) mediaPlayer = null
+            isPrepared = false
+            pendingPlay = false
+            mp.release()
+            _state.update { it.copy(isPlaying = false, positionMs = 0L, durationMs = 0L) }
+            abandonFocus()
         }
     }
 
