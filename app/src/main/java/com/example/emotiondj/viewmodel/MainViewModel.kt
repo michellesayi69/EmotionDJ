@@ -26,6 +26,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _currentMood = MutableStateFlow("Neutral")
     val currentMood = _currentMood.asStateFlow()
+    private var hasReceivedFirstMood = false
 
     private val _currentConfidence = MutableStateFlow(0.5f)
     val currentConfidence = _currentConfidence.asStateFlow()
@@ -39,7 +40,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (_needsArtist.value != null) return@launch
 
             val oldMood = _currentMood.value
-            if (oldMood == newMood) return@launch
+            if (oldMood == newMood && hasReceivedFirstMood) {
+                _currentConfidence.value = confidence
+                return@launch
+            }
+            hasReceivedFirstMood = true
 
             SoundPlayer.playMoodChangeSound(app)
             HapticHelper.vibrateShort(app)
