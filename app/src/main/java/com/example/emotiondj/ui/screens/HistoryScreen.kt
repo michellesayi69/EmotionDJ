@@ -82,7 +82,7 @@ fun MoodHistoryItem(record: MoodRecord) {
                 Text(text = "$moodEmoji ${record.mood}", style = MaterialTheme.typography.titleMedium)
                 Text(text = formatter.format(date), style = MaterialTheme.typography.bodySmall)
             }
-            Text(text = "Playlist: ${record.playlist}", style = MaterialTheme.typography.bodySmall)
+            Text(text = "Category: ${record.playlist}", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
