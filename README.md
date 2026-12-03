@@ -11,7 +11,7 @@ Built as a Computer Science portfolio project to demonstrate modern Android arch
 *   **Audio Focus Management:** Gracefully handles interruptions (pauses when a phone call or YouTube Music starts, resumes when finished).
 *   **Playback Controls:** A custom Jetpack Compose UI (`MusicBar`) providing play, pause, skip, and seek functionality.
 *   **Manual Spotify Hand-off:** A dedicated button pauses local music and safely hands off to the Spotify app for a specific artist.
-*   **Mood History:** Stores the most recent 100 category changes locally using Preferences DataStore.
+*   **Category History:** Stores the most recent 100 category changes locally using Preferences DataStore.
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -41,7 +41,7 @@ In the spirit of engineering transparency, here is the exact status of the proje
 | Facial-Cue Classification | ✅ Implemented | ML Kit attributes + custom heuristic thresholds; not a measure of actual emotion. |
 | Local Music Playback | ✅ Implemented | Full queue, skip, seek, audio focus. |
 | Spotify Hand-off | ✅ Implemented | Manual trigger to avoid interrupting local audio. |
-| Mood History (DataStore) | ✅ Implemented | Saves and displays the latest 100 category changes locally. |
+| Category History (DataStore) | ✅ Implemented | Saves and displays the latest 100 category changes locally. |
 | Voice Artist Entry | ✅ Implemented | Uses Android's speech-recognition intent to save an artist preference and open the Spotify search; requires an available recognition service. |
 | Statistics/Trends | ❌ Planned | History is available, but no trend aggregation or analytics are implemented. |
 | Background Service | ❌ Planned | Playback lives in ViewModel; foreground service is next. |
@@ -53,7 +53,7 @@ In the spirit of engineering transparency, here is the exact status of the proje
 - The app stores experimental categories, timestamps, category labels,
   saved artist preferences, and the theme setting in app-private Preferences
   DataStore. No application backend or cloud-sync service is used.
-- Mood history and saved artist preferences are excluded from Android cloud
+- Category history and saved artist preferences are excluded from Android cloud
   Auto Backup. DataStore preferences may be included in a direct
   device-to-device migration.
 - Voice artist entry launches Android's speech-recognition service. Any
