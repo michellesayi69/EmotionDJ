@@ -51,7 +51,7 @@ fun TutorialScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("②", fontSize = 24.sp)
             Spacer(modifier = Modifier.width(12.dp))
-            Text("The app reads your expression")
+            Text("On-device analysis reads smile and eye-openness cues")
             Spacer(modifier = Modifier.width(8.dp))
             Image(
                 painter = painterResource(id = android.R.drawable.arrow_up_float),
@@ -65,13 +65,13 @@ fun TutorialScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("③", fontSize = 24.sp)
             Spacer(modifier = Modifier.width(12.dp))
-            Text("A playlist opens automatically")
+            Text("Those cues select an experimental music category")
         }
         Spacer(modifier = Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("④", fontSize = 24.sp)
             Spacer(modifier = Modifier.width(12.dp))
-            Text("The interface and music follow the estimated expression category")
+            Text("Local tracks follow that category; Spotify is a manual option")
         }
 
         Spacer(modifier = Modifier.height(32.dp))
