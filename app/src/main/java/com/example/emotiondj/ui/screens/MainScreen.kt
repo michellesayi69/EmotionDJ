@@ -207,7 +207,7 @@ fun MainScreen(
                 }
                 cameraPermissionState.status.shouldShowRationale -> {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Camera permission is needed to detect your mood.")
+                        Text("Camera permission lets the app analyse facial-expression cues for its experimental music categories. It cannot determine your actual mood.")
                         Button(onClick = { cameraPermissionState.launchPermissionRequest() }) {
                             Text("Grant Permission")
                         }
@@ -301,7 +301,15 @@ fun MainScreen(
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                     putExtra(RecognizerIntent.EXTRA_PROMPT, "Say your favorite artist")
                 }
-                voiceLauncher.launch(intent)
+                try {
+                    voiceLauncher.launch(intent)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    Toast.makeText(
+                        context,
+                        "No speech-recognition service is available. You can still choose an artist manually.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
