@@ -1,4 +1,4 @@
-# EmotionDJ 🎵🧠
+# EmotionDJ
 
 [![Android CI](https://github.com/michellesayi69/EmotionDJ/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/michellesayi69/EmotionDJ/actions/workflows/android.yml)
 
@@ -6,7 +6,7 @@
 
 Built as a Computer Science portfolio project to demonstrate modern Android architecture, on-device ML integration, and audio lifecycle management.
 
-## 📱 Core Features
+## Core Features
 
 *   **On-Device Facial-Cue Analysis:** CameraX and Google ML Kit extract smiling probability and eye-openness attributes. A small, transparent heuristic maps those cues to experimental playlist categories; it does not determine a person's actual emotional state.
 *   **Local Cue-Based Playback:** Maps the experimental categories to bundled local audio tracks using `MediaPlayer`.
@@ -15,7 +15,7 @@ Built as a Computer Science portfolio project to demonstrate modern Android arch
 *   **Manual Spotify Hand-off:** A dedicated button pauses local music and safely hands off to the Spotify app for a specific artist.
 *   **Category History:** Stores the most recent 100 category changes locally using Preferences DataStore.
 
-## 🏗️ Architecture & Tech Stack
+## Architecture and Technology
 
 *   **Language:** Kotlin
 *   **UI:** Jetpack Compose (Material 3)
@@ -34,7 +34,7 @@ Built as a Computer Science portfolio project to demonstrate modern Android arch
 
 The classifier is deliberately presented as a playful expression-to-playlist experiment. Facial expressions are not reliable evidence of a person's internal mood. The displayed cue score is a heuristic value, not a calibrated probability.
 
-## 🚦 Honest Feature Status
+## Feature Status
 
 In the spirit of engineering transparency, here is the exact status of the project's features:
 
@@ -48,7 +48,7 @@ In the spirit of engineering transparency, here is the exact status of the proje
 | Statistics/Trends | ❌ Planned | History is available, but no trend aggregation or analytics are implemented. |
 | Background Service | ❌ Planned | Playback lives in ViewModel; foreground service is next. |
 
-## 🔒 Privacy notes
+## Privacy
 
 - Camera frames are analysed locally by the bundled ML Kit face detector.
   The application code does not save face images or transmit camera frames.
@@ -62,14 +62,14 @@ In the spirit of engineering transparency, here is the exact status of the proje
   audio processing or retention is governed by that installed service and
   its own privacy settings.
 
-## ⚠️ Disclaimer
+## Disclaimer
 EmotionDJ is an **experimental** academic project. Facial expressions are an unreliable proxy for actual emotional state. This application is **not** intended for clinical or psychological assessment. 
 
-## 🧪 Automated Verification
+## Automated Verification
 
 GitHub Actions runs the JVM unit tests and assembles the debug APK using
 JDK 17, Android SDK 34, and Gradle 9.5. The expression-cue classifier has
-10 focused unit tests cover each category, default and non-finite inputs,
+10 focused unit tests covering each category, default and non-finite inputs,
 strict threshold boundaries, out-of-range values, and score bounds. Both the
 unit tests and debug APK build passed in
 [main-branch workflow run](https://github.com/michellesayi69/EmotionDJ/actions/runs/47029640702).
@@ -97,7 +97,7 @@ The category mapping uses custom thresholds over smile and eye-openness
 attributes. It is not a trained emotion-recognition model and does not
 measure a person's actual emotional state.
 
-## 🚀 How to Build and Run
+## Build and Run
 
 1. Clone the repository.
 2. Ensure you have Android Studio and JDK 17+ installed.
